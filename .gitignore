@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+output/
+videos/
+data/
+runs/
+cache/
