@@ -1,6 +1,6 @@
 # One nuraghe, block by block: ABM + 3D replay (PROTOTYPE)
 
-Local prototype only. Nothing here is pushed or published.
+Prototype code only: no data, renders or videos are included.
 
 A Repast4py agent-based model builds one nuraghe block by block (quarry -> haul -> dress -> set). Every stage
 change is logged. An Open3D offscreen renderer replays the log as the tower rising course by course, with a day
