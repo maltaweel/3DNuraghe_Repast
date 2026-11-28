@@ -26,7 +26,7 @@ Single steps:
 ### Environment (all inside this folder)
 - `uv venv -p 3.12 .venv`; `CC=mpicc CXX=mpicxx uv pip install repast4py mpi4py open3d==0.19.0 pandas pillow`;
   torch (a hard dependency of repast4py) replaced by the CPU-only wheel. Versions are in `requirements.txt`.
-- **Renderer: Open3D 0.19, as Mark suggested.** It renders offscreen here, with two conditions:
+- **Renderer: Open3D 0.19, as suggested by the authors.** It renders offscreen here, with two conditions:
   1. The container has no `libEGL.so.1`, so Open3D will not even import. The Debian packages `libegl1` and
      `libegl-mesa0` (the same Mesa version as the system's, 25.0.7) were downloaded with `apt-get download` and
      **extracted into `.venv/egl/`**. Nothing is installed system-wide. `o3d_env.sh` points the loader at them and
@@ -314,3 +314,31 @@ from NurTime enters the model.
 - Island-model outputs for the zoom and site runs: `runs/.../seed_0001.sites.csv.gz` and `cache/sites_haul.csv`, expected in the parent directory of this folder (`ROOT`), as produced by the Sardinia-wide nuraghe construction model. Site data are Nurnet's data.
 - Terrain: Copernicus DEM GLO-30 reprojected to EPSG:25832, and its slope raster. Set `NURAGHE_DEM` and `NURAGHE_SLOPE`, or place them in `ROOT/data/`.
 - The standalone literature scenarios (Webster baseline, H3, H6) run without external data.
+
+---
+
+# v3: Blender (Cycles) pass, `blender/`
+
+`blender/` re-renders every 3D shot of the v2 videos (the site part of the island-to-site zoom, the Nuraghe Attentu
+build and the seven method vignettes) in Blender with Cycles: textured limestone blocks, terrain with dry grass,
+shrubs and trees, procedural people and animals, a physical sky. The replay is unchanged: the same event logs and the
+same v2 frame plans, cameras, captions, tags and overlays. Static FOR SHOW elements (curtain wall, courtyard, outer
+wall, villages, fields, flocks) are added and labelled as such on the cards. There is also a single test still
+(`build_scene.py`). Details, file list and commands: `blender/RENDER.md`; assets and licences: `blender/ASSETS.md`.
+
+Run (from the repository root; needs Blender 5.2.5, the official Linux x64 build, and the prototype venv):
+
+```bash
+python3 -I blender/fetch_assets.py                                    # CC0 textures and plants (Poly Haven)
+./o3d_env.sh .venv/bin/python -B blender/v3_pipeline.py export        # per-frame data -> blender/data/v3/
+./o3d_env.sh .venv/bin/python -B blender/v3_pipeline.py export-village
+BLENDER=/path/to/blender python3 -I blender/render_v3.py --step 2 --budget 3600   # Cycles frames; repeat to resume
+./o3d_env.sh .venv/bin/python -B blender/v3_pipeline.py compose --frames blender/out/v3_frames --step 2
+```
+
+- Paths come from environment variables, not hard-coded: `BLENDER` (executable, default `blender` on PATH),
+  `NURAGHE_DEM` / `NURAGHE_SLOPE` (terrain, as above), `NURAGHE_COMBINED_V2` (the v2 video whose opening is reused,
+  default `videos/combined_v2.mp4`). Everything else is relative to `blender/`.
+- Not included: downloaded assets (`blender/assets/`), exported frame data (`blender/data/`), rendered frames and
+  videos (`blender/out/`).
+- Cycles on CPU is slow at final quality (minutes per 1080p frame); use `--step 2` and few samples for drafts.
